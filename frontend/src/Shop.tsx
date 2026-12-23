@@ -41,8 +41,21 @@ export function Cart({ api, token, done }: Props) {
   const subtotal = lines.reduce((s, m) => s + m.price * cart[m.id], 0);
   const discount = coupon && subtotal >= coupon.min_order ? Math.round(subtotal * coupon.percent) / 100 : 0;
   const apply = () => api(`/coupons/${encodeURIComponent(code.trim())}`, token).then(setCoupon).then(() => setNote('')).catch(() => { setCoupon(undefined); setNote('Coupon not found'); });
-  const order = () => api('/orders', token, { restaurant_id: open!.id, coupon: discount > 0 ? coupon!.code : '', items: lines.map(m => ({ id: m.id, quantity: cart[m.id] })), address: to.address, destination: { lat: to.lat, lng: to.lng } }, { 'Idempotency-Key': key })
-    .then(() => { setCart({}); setNote('Order placed. Pay for it in My orders below.'); done(); }).catch(fail);
+  const [placing, setPlacing] = useState(false);
+  const order = async () => {
+    if (placing) return;
+    if (!open || lines.length === 0) { setNote('Please select a restaurant and add an item first.'); return; }
+    if (!to.address.trim()) { setNote('Please enter your delivery address.'); return; }
+    setPlacing(true);
+    setNote('Placing your order…');
+    try {
+      await api('/orders', token, { restaurant_id: open.id, coupon: discount > 0 ? coupon!.code : '', items: lines.map(m => ({ id: m.id, quantity: cart[m.id] })), address: to.address.trim(), destination: { lat: to.lat, lng: to.lng } }, { 'Idempotency-Key': key });
+      setCart({});
+      setNote('Order placed. Pay for it in My orders below.');
+      done();
+    } catch (e) { fail(e as Error); }
+    finally { setPlacing(false); }
+  };
   const categories = [...new Set(menu.map(m => m.category))];
   return <div className="space-y-4">
     <div className="rounded-3xl bg-gradient-to-br from-red-600 via-red-500 to-orange-400 p-8 text-white shadow-lg sm:p-12"><div className="max-w-xl space-y-4">
@@ -79,7 +92,7 @@ export function Cart({ api, token, done }: Props) {
           {discount > 0 && <p className="text-sm text-green-700">{coupon!.code} ({coupon!.percent}% off) <span className="float-right">−₹{discount.toFixed(2)}</span></p>}
           <p className="border-t pt-2 font-bold">Total <span className="float-right">₹{(subtotal - discount).toFixed(2)}</span></p>
           <Input placeholder="Delivery address" value={to.address} onChange={e => setTo({ ...to, address: e.target.value })} />
-          <Button className="w-full" disabled={!to.address.trim()} onClick={order}>Place order</Button></>}
+          <Button type="button" className="w-full" disabled={!to.address.trim() || placing} onClick={order}>{placing ? 'Placing order…' : 'Place order'}</Button></>}
         <p className="text-sm">{note}</p></div>
     </div>}
     {!open && note && <p className="text-sm">{note}</p>}
