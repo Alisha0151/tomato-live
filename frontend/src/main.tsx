@@ -19,22 +19,20 @@ const HOME = { lat: 28.6139, lng: 77.209 };
 async function api<T = any>(path: string, token?: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 15000);
-  let res: Response;
   try {
-    res = await fetch('/api' + path, { method: body === undefined ? 'GET' : 'POST', body: body === undefined ? undefined : JSON.stringify(body),
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },
-      signal: controller.signal });
+    const res = await fetch('/api' + path, { method: body === undefined ? 'GET' : 'POST', body: body === undefined ? undefined : JSON.stringify(body),
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers }, signal: controller.signal });
+    const raw = await res.text();
+    let data: any = {};
+    try { data = raw ? JSON.parse(raw) : {}; } catch { data = { error: { message: raw || `HTTP ${res.status}` } }; }
+    if (!res.ok) throw new Error(data.error?.message ?? data.message ?? `Request failed (${res.status})`);
+    return data;
   } catch (e) {
-    if (controller.signal.aborted) throw new Error('Server response timed out. Please try again in a moment.');
-    throw new Error('Unable to reach the server. Please check the connection and try again.');
+    if (controller.signal.aborted) throw new Error('Server response timed out after 15 seconds. Please try again.');
+    throw e;
   } finally {
     window.clearTimeout(timeout);
   }
-  const raw = await res.text();
-  let data: any = {};
-  try { data = raw ? JSON.parse(raw) : {}; } catch { data = { error: { message: raw || `HTTP ${res.status}` } }; }
-  if (!res.ok) throw new Error(data.error?.message ?? data.message ?? `Request failed (${res.status})`);
-  return data;
 }
 
 function Login({ done }: { done: (s: Session) => void }) {
