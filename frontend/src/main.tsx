@@ -19,27 +19,38 @@ const HOME = { lat: 28.6139, lng: 77.209 };
 async function api<T = any>(path: string, token?: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
   const res = await fetch('/api' + path, { method: body === undefined ? 'GET' : 'POST', body: body === undefined ? undefined : JSON.stringify(body),
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers } });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message ?? res.statusText);
+  const raw = await res.text();
+  let data: any = {};
+  try { data = raw ? JSON.parse(raw) : {}; } catch { data = { error: { message: raw || `HTTP ${res.status}` } }; }
+  if (!res.ok) throw new Error(data.error?.message ?? data.message ?? `Request failed (${res.status})`);
   return data;
 }
 
 function Login({ done }: { done: (s: Session) => void }) {
   const [f, set] = useState({ email: '', password: '', role: 'CUSTOMER' });
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const go = async (register: boolean) => {
+    if (busy) return;
+    setError('');
+    if (!f.email.trim() || !f.password) { setError('Please enter your email and password.'); return; }
+    setBusy(true);
     try {
-      const r = await api(register ? '/auth/register' : '/auth/login', undefined, register ? { ...f, ...HOME } : f);
-      const role = JSON.parse(atob(r.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role;
+      const r = await api(register ? '/auth/register' : '/auth/login', undefined,
+        register ? { ...f, email: f.email.trim().toLowerCase(), ...HOME } : { ...f, email: f.email.trim().toLowerCase() });
+      if (!r?.token) throw new Error('Server did not return a login token. Please try again.');
+      const payload = r.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const role = JSON.parse(atob(payload)).role;
       done({ ...r, role });
-    } catch (e) { setError((e as Error).message); }
+    } catch (e) { setError((e as Error)?.message || 'Unable to sign in. Please try again.'); }
+    finally { setBusy(false); }
   };
   return <Card className="mx-auto mt-16 max-w-sm space-y-3 p-5">
     <h2 className="text-2xl font-bold">Welcome</h2>
     <Input placeholder="Email" value={f.email} onChange={e => set({ ...f, email: e.target.value })} />
     <Input type="password" placeholder="Password (8+ characters)" value={f.password} onChange={e => set({ ...f, password: e.target.value })} />
     <select className="box w-full" onChange={e => set({ ...f, role: e.target.value })}><option>CUSTOMER</option><option>RESTAURANT</option><option>RIDER</option></select>
-    <div className="flex gap-2"><Button onClick={() => go(false)}>Log in</Button><Button onClick={() => go(true)}>Register</Button></div>
+    <div className="flex gap-2"><Button type="button" disabled={busy} onClick={() => go(false)}>{busy ? 'Please wait…' : 'Log in'}</Button><Button type="button" disabled={busy} onClick={() => go(true)}>Register</Button></div>
     <p className="text-red-600">{error}</p>
     <p className="text-xs text-muted-foreground">Demo accounts (password demo1234):</p>
     <div className="flex flex-wrap gap-2">{[['Customer', 'customer@demo.tomato'], ['Restaurant', 'spice@demo.tomato'], ['Rider', 'rider1@demo.tomato']].map(([n, e]) => <Button key={n} variant="outline" size="sm" onClick={() => set({ ...f, email: e, password: 'demo1234' })}>{n}</Button>)}</div>
