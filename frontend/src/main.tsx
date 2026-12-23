@@ -17,8 +17,19 @@ type Track = { status: string; rider: { lat: number; lng: number } | null; dista
 const HOME = { lat: 28.6139, lng: 77.209 };
 
 async function api<T = any>(path: string, token?: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
-  const res = await fetch('/api' + path, { method: body === undefined ? 'GET' : 'POST', body: body === undefined ? undefined : JSON.stringify(body),
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers } });
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 15000);
+  let res: Response;
+  try {
+    res = await fetch('/api' + path, { method: body === undefined ? 'GET' : 'POST', body: body === undefined ? undefined : JSON.stringify(body),
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },
+      signal: controller.signal });
+  } catch (e) {
+    if (controller.signal.aborted) throw new Error('Server response timed out. Please try again in a moment.');
+    throw new Error('Unable to reach the server. Please check the connection and try again.');
+  } finally {
+    window.clearTimeout(timeout);
+  }
   const raw = await res.text();
   let data: any = {};
   try { data = raw ? JSON.parse(raw) : {}; } catch { data = { error: { message: raw || `HTTP ${res.status}` } }; }
