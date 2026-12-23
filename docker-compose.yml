@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:17
+    environment: {POSTGRES_DB: tomato, POSTGRES_USER: tomato, POSTGRES_PASSWORD: tomato}
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck: {test: ["CMD", "pg_isready", "-U", "tomato"], interval: 3s, retries: 20}
+  redis:
+    image: redis:7
+  backend:
+    build: ./backend
+    environment:
+      DB_JDBC_URL: jdbc:postgresql://db:5432/tomato
+      REDIS_HOST: redis
+      JWT_SECRET: ${JWT_SECRET:-local-only-secret-change-me-0123456789}
+      ENABLE_EVAL_ENDPOINTS: ${ENABLE_EVAL_ENDPOINTS:-false}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@tomato.live}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin-local-1234}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      SEED_DEMO: ${SEED_DEMO:-true}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-whsec_aiopen_r2_test}
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: {db: {condition: service_healthy}, redis: {condition: service_started}}
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:3000:80"]
+    depends_on: [backend]

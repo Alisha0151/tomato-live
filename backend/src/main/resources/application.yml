@@ -1,0 +1,34 @@
+spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+  task:
+    scheduling:
+      pool:
+        size: 4
+  datasource:
+    url: ${DB_JDBC_URL:jdbc:postgresql://localhost:5432/tomato}
+    username: ${DB_USER:tomato}
+    password: ${DB_PASSWORD:tomato}
+jwt:
+  secret: ${JWT_SECRET:}
+eval:
+  enabled: ${ENABLE_EVAL_ENDPOINTS:false}
+llm:
+  api-key: ${LLM_API_KEY:}
+  model: ${LLM_MODEL:claude-haiku-5-5}
+  base-url: ${LLM_BASE_URL:https://api.anthropic.com}
+admin:
+  email: ${ADMIN_EMAIL:}
+  password: ${ADMIN_PASSWORD:}
+cors:
+  origins: ${CORS_ORIGINS:*}
+rider:
+  fee: ${RIDER_FEE:40}
+demo:
+  seed: ${SEED_DEMO:false}
+payment:
+  webhook-secret: ${PAYMENT_WEBHOOK_SECRET:}
+springdoc:
+  swagger-ui:
+    path: /docs

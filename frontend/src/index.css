@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  :root { --background: 30 20% 98%; --foreground: 20 14% 12%; --card: 0 0% 100%; --card-foreground: 20 14% 12%; --primary: 4 85% 52%; --primary-foreground: 0 0% 100%;
+    --secondary: 30 12% 94%; --secondary-foreground: 20 14% 12%; --muted: 30 12% 94%; --muted-foreground: 25 8% 42%; --accent: 30 12% 92%; --accent-foreground: 20 14% 12%;
+    --destructive: 0 72% 50%; --destructive-foreground: 0 0% 100%; --border: 30 10% 88%; --input: 30 10% 85%; --ring: 4 85% 52%; --radius: 0.75rem; }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground antialiased; }
+}
+@layer components {
+  .card { @apply rounded-xl border bg-card p-5 text-card-foreground shadow-sm; }
+  .box { @apply rounded-md border border-input bg-background px-3 py-2 text-sm; }
+}
