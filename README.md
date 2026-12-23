@@ -1,414 +1,465 @@
-<div align="center">
+# Tomato Live
 
-# 🍅 Tomato Live
+A full-stack food delivery platform with customer ordering, restaurant
+operations, rider workflows, order dispatch, payment-webhook handling,
+support tools, and an admin dashboard.
 
-### A Full-Stack Food Ordering & Delivery Management Platform
+> **Project status:** The application and its map-based interface are
+> built. The map is not the same as automatic live GPS tracking:
+> automatic rider GPS capture and continuously moving rider markers are
+> **not currently available in the UI**. The backend contains
+> rider-location and tracking-related components; see the feature-status
+> table below for the distinction.
 
-**Discover restaurants · Order food · Manage kitchens · Dispatch riders · Monitor operations**
+```{=html}
+<p align="center">
+```
+`<img src="https://img.shields.io/badge/Java-21-orange?logo=openjdk" alt="Java 21">`{=html}
+`<img src="https://img.shields.io/badge/Spring%20Boot-3.4.5-6DB33F?logo=springboot" alt="Spring Boot">`{=html}
+`<img src="https://img.shields.io/badge/React-TypeScript-3178C6?logo=react" alt="React and TypeScript">`{=html}
+`<img src="https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql" alt="PostgreSQL 17">`{=html}
+`<img src="https://img.shields.io/badge/Redis-7-DC382D?logo=redis" alt="Redis 7">`{=html}
+`<img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker" alt="Docker Compose">`{=html}
+```{=html}
+</p>
+```
+## Contents
 
-<br/>
+-   [Overview](#overview)
+-   [User roles and capabilities](#user-roles-and-capabilities)
+-   [Feature status and limitations](#feature-status-and-limitations)
+-   [Technology stack](#technology-stack)
+-   [Architecture](#architecture)
+-   [Main workflows](#main-workflows)
+-   [Data model](#data-model)
+-   [API overview](#api-overview)
+-   [Run locally](#run-locally)
+-   [Configuration](#configuration)
+-   [Demo accounts](#demo-accounts)
+-   [Testing and verification log](#testing-and-verification-log)
+-   [Security notes](#security-notes)
+-   [AI usage disclosure](#ai-usage-disclosure)
+-   [Project documentation](#project-documentation)
 
-![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.5-6DB33F?logo=springboot&logoColor=white)
-![React](https://img.shields.io/badge/React-TypeScript-61DAFB?logo=react&logoColor=black)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-blue.svg)
+## Overview
 
-[**Repository**](https://github.com/Alisha0151/tomato-live) · [Report a Bug](https://github.com/Alisha0151/tomato-live/issues) · [Request a Feature](https://github.com/Alisha0151/tomato-live/issues)
+Tomato Live is a multi-role food-delivery application. Customers can
+discover restaurants, browse menus, manage a cart, apply coupons and
+place orders. Restaurant users manage their menu and order workflow.
+Riders work with delivery offers and delivery-related actions.
+Administrators have access to operational views and analytics.
 
-</div>
+The backend is implemented as a Spring Boot modular monolith. PostgreSQL
+stores persistent application data, Redis supports
+dispatch/location-related operations, and the React frontend is served
+through the Docker Compose setup.
 
----
+## User roles and capabilities
 
-## 📌 Table of Contents
+  -----------------------------------------------------------------------
+  Role                                Main capabilities
+  ----------------------------------- -----------------------------------
+  Customer                            Browse restaurants and menus,
+                                      manage cart, apply coupons, place
+                                      orders, view order information and
+                                      use support features.
 
-- [Overview](#-overview)
-- [Product Highlights](#-product-highlights)
-- [Application Architecture](#-application-architecture)
-- [Technology Stack](#-technology-stack)
-- [Modules & User Roles](#-modules--user-roles)
-- [Order Lifecycle](#-order-lifecycle)
-- [Dispatch & Assignment Design](#-dispatch--assignment-design)
-- [Database Design](#-database-design)
-- [API Overview](#-api-overview)
-- [Local Setup](#-local-setup)
-- [Environment Configuration](#-environment-configuration)
-- [Demo Data](#-demo-data)
-- [Testing & Verification](#-testing--verification)
-- [Security Considerations](#-security-considerations)
-- [Current Scope & Limitations](#-current-scope--limitations)
-- [Project Structure](#-project-structure)
-- [Future Improvements](#-future-improvements)
-- [Author](#-author)
+  Restaurant                          Manage restaurant/menu information
+                                      and process incoming orders,
+                                      including marking orders ready or
+                                      rejecting them.
 
----
+  Rider                               View and respond to delivery
+                                      offers, manage delivery-related
+                                      actions, and access rider
+                                      history/earnings/issue-reporting
+                                      features.
 
-## 🌶️ Overview
+  Admin                               View operational analytics, order
+                                      information and the map-based rider
+                                      interface.
+  -----------------------------------------------------------------------
 
-**Tomato Live** is a full-stack food ordering and delivery management application designed around the complete journey of an online food order.
+The exact permissions are enforced by backend role and ownership checks.
+See `ARCHITECTURE.md`.
 
-Customers can discover restaurants, explore menus, add items to a cart, apply coupons and place orders. Restaurant users manage their menus and incoming orders. Riders work with delivery offers and delivery-related workflows. Administrators get an operational view with analytics, order management and a map-based rider overview.
+## Feature status and limitations
 
-The backend is built with **Java 21 and Spring Boot**, with **PostgreSQL** for persistent transactional data and **Redis** for location and dispatch-related operations. The frontend uses **React, TypeScript and Tailwind CSS**.
+This table deliberately distinguishes implemented application areas from
+features that should not be represented as fully working when they are
+not available in the current UI.
 
-The project is structured as a modular monolith: one Spring Boot application with clearly separated business modules, rather than multiple independently deployed microservices.
+  -------------------------------------------------------------------------
+  Area                    Status                  Notes
+  ----------------------- ----------------------- -------------------------
+  Customer, restaurant,   Built                   Separate role-based
+  rider and admin areas                           application
+                                                  workflows/screens are
+                                                  present.
 
-> **Project note:** The map interface is part of the application. Automatic real-device rider GPS streaming and continuously moving live rider markers are not represented as completed functionality in this README. The map should not be mistaken for proof of production-grade GPS tracking.
+  Restaurant discovery    Built                   Demo seed data is
+  and menus                                       provided; photographs are
+                                                  optional and not bundled.
 
----
+  Cart, coupons and       Built                   Backend checkout logic
+  checkout                                        calculates order pricing
+                                                  from menu data.
 
-## ✨ Product Highlights
+  Order status workflow   Built                   The backend defines order
+                                                  states and role-based
+                                                  transitions.
 
-| Area | Capabilities |
-|---|---|
-| Customer experience | Restaurant discovery, cuisine/dish search, menus, cart, coupons and checkout |
-| Restaurant operations | Restaurant-specific access, menu management, incoming order workflow and READY/rejection actions |
-| Rider operations | Delivery offers, accept/reject workflow, delivery status, issue reporting, history and earnings |
-| Dispatch engine | Nearby rider discovery, expiring offers, capacity checks and assignment safeguards |
-| Payments | Payment initiation and signed webhook processing |
-| Administration | Dashboard analytics, order operations and map-based rider overview |
-| Support | Order-aware support assistant with tool-grounded responses |
-| Engineering | JWT authentication, PostgreSQL transactions, Redis, Docker Compose and API documentation |
+  Payment webhook         Built                   Signed webhook
+  verification                                    verification and
+                                                  idempotent event handling
+                                                  are implemented. A real
+                                                  payment-provider
+                                                  integration is not
+                                                  included.
 
----
+  Rider offers and        Built                   Backend dispatch logic
+  dispatch logic                                  includes offer expiry,
+                                                  capacity checks and
+                                                  safeguards against
+                                                  duplicate assignment.
 
-## 🧭 Application Architecture
+  Rider location API /    Present                 The backend includes
+  backend location                                rider-location ingestion
+  components                                      and Redis GEO-related
+                                                  components.
 
-Tomato Live follows a modular-monolith architecture. The browser communicates with the React frontend and the Spring Boot REST API. PostgreSQL stores durable business data; Redis supports geospatial and dispatch operations.
+  Map interface           Built                   A map-based interface is
+                                                  present.
 
-```mermaid
+  Automatic rider GPS     **Not available in the  Do not describe the app
+  capture from the device current UI**            as automatically
+                                                  collecting a rider's GPS
+                                                  location.
+
+  Continuously moving     **Not available in the  A map screen alone does
+  live rider marker for   current UI**            not mean end-to-end live
+  customers                                       GPS tracking is
+                                                  operational.
+
+  SSE tracking endpoint   Backend component       See API and architecture
+                          present                 documentation; do not
+                                                  assume the complete
+                                                  browser-to-device
+                                                  live-tracking journey has
+                                                  been demonstrated.
+
+  AI support              Built as an integration Real model responses
+                          point                   require valid LLM
+                                                  configuration.
+                                                  Tool-grounding/fallback
+                                                  behaviour is described in
+                                                  `ARCHITECTURE.md`.
+
+  Real payment processing Not included            The project uses a mock
+                                                  payment path for
+                                                  local/evaluation
+                                                  scenarios.
+
+  Production deployment   Deployment              Configure secrets,
+                          configuration required  database, Redis, CORS and
+                                                  hosting before publishing
+                                                  a live URL.
+  -------------------------------------------------------------------------
+
+## Technology stack
+
+  -----------------------------------------------------------------------
+  Layer                               Technologies
+  ----------------------------------- -----------------------------------
+  Frontend                            React, TypeScript, Vite, Tailwind
+                                      CSS, shadcn/ui
+
+  Backend                             Java 21, Spring Boot 3.4.5
+
+  Database                            PostgreSQL 17
+
+  Cache / dispatch / geo support      Redis 7
+
+  API documentation                   OpenAPI / Swagger UI
+
+  Containerization                    Docker and Docker Compose
+
+  Testing / utilities                 Maven tests, JavaScript scripts,
+                                      Python race-test script
+  -----------------------------------------------------------------------
+
+## Architecture
+
+``` mermaid
 flowchart TB
-    subgraph CLIENTS["Client Applications"]
-        C["Customer UI"]
-        R["Restaurant UI"]
-        D["Rider UI"]
-        A["Admin Dashboard"]
-    end
+    C[Customer browser]
+    R[Restaurant browser]
+    D[Rider browser]
+    A[Admin browser]
+    N[Nginx / React frontend]
+    API[Spring Boot REST API]
+    AUTH[Authentication and role checks]
+    ORDER[Order and checkout module]
+    DISPATCH[Dispatch and offer module]
+    PAY[Payment webhook module]
+    SUPPORT[Support module]
+    DB[(PostgreSQL)]
+    REDIS[(Redis)]
+    SSE[SSE tracking endpoint]
 
-    subgraph APP["Application Layer"]
-        WEB["React + TypeScript<br/>Tailwind CSS"]
-        API["Spring Boot REST API<br/>Java 21"]
-        AUTH["Authentication & Role Checks"]
-        ORDER["Order & Checkout Module"]
-        SHOP["Restaurant & Menu Module"]
-        DISPATCH["Dispatch Module"]
-        PAY["Payment & Webhook Module"]
-        SUPPORT["AI Support Module"]
-        ADMIN["Admin & Analytics Module"]
-    end
-
-    subgraph DATA["Data Layer"]
-        PG[("PostgreSQL 17<br/>Users · Orders · Payments · Menus")]
-        REDIS[("Redis 7<br/>Geo Index · Dispatch Queue")]
-    end
-
-    C --> WEB
-    R --> WEB
-    D --> WEB
-    A --> WEB
-    WEB --> API
+    C --> N
+    R --> N
+    D --> N
+    A --> N
+    N --> API
     API --> AUTH
     AUTH --> ORDER
-    AUTH --> SHOP
     AUTH --> DISPATCH
     AUTH --> PAY
     AUTH --> SUPPORT
-    AUTH --> ADMIN
-    ORDER --> PG
-    SHOP --> PG
-    DISPATCH --> PG
-    DISPATCH <--> REDIS
-    PAY --> PG
-    SUPPORT --> PG
-    ADMIN --> PG
-    ADMIN --> REDIS
+    ORDER --> DB
+    DISPATCH --> DB
+    DISPATCH --> REDIS
+    PAY --> DB
+    SUPPORT --> DB
+    API --> SSE
+    SSE --> DB
+    SSE --> REDIS
 ```
 
-### Request and order-processing flow
+### Backend modules
 
-```mermaid
+  -----------------------------------------------------------------------
+  Module                              Responsibility
+  ----------------------------------- -----------------------------------
+  `api`                               REST endpoints,
+                                      authentication/authorization, order
+                                      status operations, rider endpoints,
+                                      tracking endpoint, CORS and error
+                                      handling.
+
+  `dispatch`                          Rider offer creation,
+                                      acceptance/rejection, expiry,
+                                      capacity checks and dispatch
+                                      coordination.
+
+  `payment` / `shop`                  Menu/checkout operations, payment
+                                      initiation and signed webhook
+                                      processing.
+
+  `support`                           Support tool calls, optional LLM
+                                      integration, response grounding and
+                                      delay classification.
+
+  `admin`                             Admin seed/configuration and
+                                      analytics-related operations.
+  -----------------------------------------------------------------------
+
+The backend is structured as a modular monolith rather than a collection
+of independently deployed microservices.
+
+## Main workflows
+
+### 1. Customer order and payment workflow
+
+``` mermaid
 sequenceDiagram
-    autonumber
     actor Customer
-    participant UI as React Client
+    participant UI as React application
     participant API as Spring Boot API
     participant DB as PostgreSQL
-    participant Pay as Payment Provider / Webhook
-    participant Worker as Dispatch Worker
-    participant Redis
-    actor Rider
+    participant Pay as Payment provider / mock
 
     Customer->>UI: Select restaurant and items
     UI->>API: Create order + Idempotency-Key
-    API->>DB: Validate prices, coupon and persist order
-    DB-->>API: Order created (PLACED)
-    API-->>UI: Order response
-    UI->>API: Initiate payment
-    API-->>UI: Payment initiation response
+    API->>DB: Validate menu and calculate total
+    DB-->>API: Persist order and payment
+    API-->>UI: Order/payment response
+    UI->>Pay: Start payment flow
     Pay->>API: Signed payment webhook
-    API->>API: Verify signature and event
-    API->>DB: Mark payment/order state
-    Note over Worker,Redis: READY orders enter dispatch processing
-    Worker->>Redis: Find nearby available riders
-    Redis-->>Worker: Candidate rider IDs
-    Worker->>DB: Create time-limited offer
-    Rider->>API: Accept offer
-    API->>DB: Re-check offer, order and rider capacity
-    DB-->>API: Assignment result
-    API-->>Rider: Accepted / conflict response
+    API->>API: Verify signature and event id
+    API->>DB: Update payment and order state
+    API-->>Pay: Webhook response
 ```
 
----
+### 2. Order state lifecycle
 
-## 🧰 Technology Stack
-
-| Layer | Technology | Purpose |
-|---|---|---|
-| Frontend | React, TypeScript | Component-based user interface |
-| Styling & UI | Tailwind CSS, shadcn/ui | Responsive styling and UI components |
-| Backend | Java 21, Spring Boot 3.4.5 | REST APIs and business logic |
-| Database | PostgreSQL 17 | Relational and transactional data |
-| Cache / Geo | Redis 7 | Geospatial lookup and dispatch support |
-| API documentation | OpenAPI / Swagger UI | API exploration and documentation |
-| Containers | Docker, Docker Compose | Local multi-service environment |
-| Build tools | Maven, npm | Backend and frontend builds |
-
----
-
-## 👥 Modules & User Roles
-
-### 1. Customer
-
-- Browse restaurants and restaurant menus.
-- Search restaurants, cuisines and dishes.
-- Add menu items to the cart.
-- Apply eligible discount coupons.
-- Place orders and initiate payment.
-- View order information and status.
-- Access order-related support.
-
-### 2. Restaurant
-
-- Access restaurant-specific operations.
-- Manage menu information.
-- View incoming orders.
-- Reject an order where permitted.
-- Mark an order as ready for pickup.
-
-### 3. Rider
-
-- Access rider delivery workflows.
-- View available delivery offers.
-- Accept or reject offers.
-- Progress through pickup and delivery statuses.
-- Report delivery issues.
-- Review delivery history and earnings.
-
-### 4. Administrator
-
-- View operational analytics.
-- Review and manage orders.
-- Access the administrative overview.
-- View the map-based rider interface.
-
----
-
-## 🔄 Order Lifecycle
-
-The backend models order progression through explicit states. A status change is subject to role and transition checks.
-
-```mermaid
+``` mermaid
 stateDiagram-v2
     [*] --> PLACED
-    PLACED --> ACCEPTED: Verified payment
-    PLACED --> CANCELLED: Customer cancellation
+    PLACED --> ACCEPTED: Verified payment event
     ACCEPTED --> READY: Restaurant marks ready
-    ACCEPTED --> CANCELLED: Restaurant rejection
     READY --> PICKED_UP: Assigned rider pickup
     PICKED_UP --> DELIVERED: Rider completes delivery
-    READY --> CANCELLED: Admin cancellation, if permitted
-    ACCEPTED --> CANCELLED: Admin cancellation, if permitted
-    DELIVERED --> [*]
-    CANCELLED --> [*]
+    PLACED --> CANCELLED: Customer cancellation
+    ACCEPTED --> CANCELLED: Restaurant rejection / permitted cancellation
+    READY --> CANCELLED: Admin cancellation where permitted
 ```
 
-**Important rules**
+Allowed transitions and role restrictions are enforced by the backend.
+Refer to `ARCHITECTURE.md` for implementation details.
 
-- A verified successful payment event is used to move an order from `PLACED` to `ACCEPTED`.
-- Restaurant operations move an accepted order to `READY`, or reject it where allowed.
-- The assigned rider progresses the order through `PICKED_UP` and `DELIVERED`.
-- Cancellation is restricted according to the order state and caller role.
-- Order status history is recorded for auditability.
+### 3. Rider dispatch and offer workflow
 
----
-
-## 🚴 Dispatch & Assignment Design
-
-The dispatch module is designed to find nearby eligible riders and create time-limited delivery offers.
-
-### High-level dispatch flow
-
-```mermaid
+``` mermaid
 flowchart TD
-    READY["Order becomes READY"] --> QUEUE["Add order to dispatch work queue"]
-    QUEUE --> WORKER["Dispatch worker picks order"]
-    WORKER --> GEO["Find nearby riders using Redis GEO"]
-    GEO --> FILTER["Filter stale, unavailable or full riders"]
-    FILTER --> RANK["Prioritise eligible nearby riders"]
-    RANK --> OFFER["Create expiring rider offer"]
-    OFFER --> DECISION{"Rider accepts in time?"}
-    DECISION -->|Yes| LOCK["Lock and re-check order, offer and capacity"]
-    LOCK --> ASSIGN["Create assignment"]
-    DECISION -->|No / expired / rejected| NEXT["Try next eligible rider"]
-    NEXT --> GEO
-    ASSIGN --> DONE["Dispatch assigned"]
+    READY[Order becomes READY]
+    QUEUE[Dispatch queue / Redis]
+    WORKER[Scheduled dispatch worker]
+    GEO[Find eligible nearby riders]
+    LOCK[Lock order and candidate rider]
+    OFFER[Create time-limited offer]
+    ACCEPT{Rider accepts before expiry?}
+    ASSIGN[Create assignment and reserve capacity]
+    RETRY[Expire/reject offer and retry dispatch]
+    DONE[Delivery workflow continues]
+
+    READY --> QUEUE --> WORKER --> GEO --> LOCK --> OFFER --> ACCEPT
+    ACCEPT -->|Yes| ASSIGN --> DONE
+    ACCEPT -->|No| RETRY --> WORKER
 ```
 
-### Design safeguards
+### 4. Location and tracking boundary
 
-- A pending-offer uniqueness rule prevents multiple active offers for the same order.
-- Assignment creation is protected by database constraints.
-- Acceptance re-checks the order, offer expiry and rider capacity while holding the relevant locks.
-- Rider eligibility considers availability, recent location activity and remaining capacity.
-- Expired or rejected offers can be retried through the dispatch workflow.
-- The architecture documentation describes the lock order and batching/surge decision logic.
+The backend contains location-ingestion and tracking-related components.
+The current frontend includes a map interface, but it does **not**
+automatically obtain a rider's device GPS location and stream moving
+coordinates to the customer as a complete live-tracking experience. Do
+not treat the map screen as proof of automatic live GPS functionality.
 
-### Dispatch concepts
+## Data model
 
-| Concept | Purpose |
-|---|---|
-| Redis GEO lookup | Find riders near a restaurant or pickup point |
-| Offer expiry | Avoid keeping a delivery offer open indefinitely |
-| Capacity check | Prevent assigning more active work than a rider can carry |
-| Row locking | Protect concurrent assignment attempts |
-| Unique constraints | Add a database-level safety net against duplicate assignments |
-| Retry/sweep | Revisit eligible READY orders that still need an offer |
+The main persistent entities/tables include:
 
-For deeper implementation details, see [`ARCHITECTURE.md`](ARCHITECTURE.md).
+  Table                      Purpose
+  -------------------------- ------------------------------------------
+  `users`                    User accounts and roles
+  `restaurant_profiles`      Restaurant profile and configuration
+  `menu_items`               Restaurant menu entries
+  `orders`                   Customer orders and current state
+  `order_items`              Items belonging to an order
+  `order_status_history`     Audit trail of order state changes
+  `riders`                   Rider profiles and capacity-related data
+  `rider_offers`             Delivery offers sent to riders
+  `rider_assignments`        Accepted rider/order assignments
+  `payments`                 Payment records
+  `payment_webhook_events`   Processed webhook event IDs
+  `coupons`                  Coupon definitions
+  `support_tool_calls`       Support assistant tool-call records
 
----
-
-## 🗃️ Database Design
-
-PostgreSQL stores the application's durable entities and transactional records.
-
-### Main entities
-
-```mermaid
+``` mermaid
 erDiagram
     USERS ||--o{ ORDERS : places
-    USERS ||--o| RIDERS : "rider profile"
-    RESTAURANT_PROFILES ||--o{ MENU_ITEMS : contains
+    RESTAURANT_PROFILES ||--o{ MENU_ITEMS : offers
     RESTAURANT_PROFILES ||--o{ ORDERS : receives
     ORDERS ||--|{ ORDER_ITEMS : contains
     ORDERS ||--o{ ORDER_STATUS_HISTORY : records
     ORDERS ||--o| PAYMENTS : has
-    ORDERS ||--o| RIDER_ASSIGNMENTS : assigned
-    RIDERS ||--o{ RIDER_ASSIGNMENTS : fulfils
+    PAYMENTS ||--o{ PAYMENT_WEBHOOK_EVENTS : receives
     RIDERS ||--o{ RIDER_OFFERS : receives
-    COUPONS ||--o{ ORDERS : applied_to
-    PAYMENTS ||--o{ PAYMENT_WEBHOOK_EVENTS : processes
+    ORDERS ||--o{ RIDER_OFFERS : generates
+    ORDERS ||--o| RIDER_ASSIGNMENTS : assigned
+    RIDERS ||--o{ RIDER_ASSIGNMENTS : handles
 ```
 
-### Core tables
+The diagram is a conceptual overview. Consult the SQL
+migrations/entities for exact column names, indexes and constraints.
 
-| Table | Responsibility |
-|---|---|
-| `users` | User accounts and roles |
-| `restaurant_profiles` | Restaurant profiles |
-| `menu_items` | Restaurant menu catalogue |
-| `orders` | Order records and status |
-| `order_items` | Items included in an order |
-| `order_status_history` | Order transition audit trail |
-| `riders` | Rider profile and capacity information |
-| `rider_offers` | Time-limited delivery offers |
-| `rider_assignments` | Accepted rider-to-order assignments |
-| `payments` | Payment state and amount |
-| `payment_webhook_events` | Webhook event idempotency |
-| `coupons` | Discount coupon definitions |
-| `support_tool_calls` | Support assistant tool-call records |
+## API overview
 
----
+Interactive API documentation is exposed at `/docs` when the backend is
+running.
 
-## 🔌 API Overview
+  --------------------------------------------------------------------------------------------
+  Method                  Endpoint                                     Purpose
+  ----------------------- -------------------------------------------- -----------------------
+  `POST`                  `/api/orders`                                Create an order; send
+                                                                       the required
+                                                                       `Idempotency-Key`
+                                                                       header.
 
-The API is documented through OpenAPI/Swagger UI.
+  `POST`                  `/api/orders/{id}/status`                    Request an order status
+                                                                       transition.
 
-**Local documentation:** `http://localhost:8080/docs`
+  `GET`                   `/api/orders/{id}`                           Retrieve order details
+                                                                       subject to
+                                                                       authorization.
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `POST` | `/api/orders` | Create an order |
-| `GET` | `/api/orders` | Retrieve orders available to the caller |
-| `GET` | `/api/orders/{id}` | Retrieve order details |
-| `POST` | `/api/orders/{id}/status` | Request an order status transition |
-| `POST` | `/api/riders/{id}/location` | Submit rider location |
-| `GET` | `/api/riders/{id}/offers` | Retrieve rider offers |
-| `POST` | `/api/riders/{id}/offers/{offerId}/accept` | Accept a delivery offer |
-| `GET` | `/api/orders/{id}/track` | Access the documented order tracking stream |
-| `POST` | `/api/payments/webhook` | Process a signed payment webhook |
-| `POST` | `/api/support/ask` | Ask the order-aware support assistant |
+  `POST`                  `/api/riders/{id}/location`                  Submit rider location
+                                                                       to the backend. This
+                                                                       does not itself enable
+                                                                       automatic device GPS
+                                                                       capture in the UI.
 
-> Endpoint access depends on authentication, role and resource ownership. Refer to the generated OpenAPI specification for exact request schemas and response codes.
+  `GET`                   `/api/riders/{id}/offers`                    Retrieve rider offers.
 
-### Example: create an order
+  `POST`                  `/api/riders/{id}/offers/{offerId}/accept`   Accept a rider offer.
 
-```http
-POST /api/orders
-Authorization: Bearer <JWT>
-Idempotency-Key: <unique-client-generated-key>
-Content-Type: application/json
-```
+  `GET`                   `/api/orders/{id}/track`                     Tracking/SSE endpoint,
+                                                                       subject to the
+                                                                       implementation and
+                                                                       authorization.
 
-Use a new idempotency key for each distinct checkout attempt. Reuse the same key when retrying the same request after a network failure.
+  `POST`                  `/api/payments/webhook`                      Receive and verify
+                                                                       payment webhook events.
 
----
+  `POST`                  `/api/support/ask`                           Ask the support
+                                                                       assistant about an
+                                                                       order.
 
-## 🚀 Local Setup
+  `POST`                  `/api/eval/actors`                           Create evaluation
+                                                                       actors when evaluation
+                                                                       endpoints are enabled.
+  --------------------------------------------------------------------------------------------
+
+**Important:** Check `/docs` for the exact request/response schemas and
+any additional parameters in the current build. Do not assume that a
+listed endpoint proves the entire end-to-end UI workflow is available.
+
+## Run locally
 
 ### Prerequisites
 
-Install the following before starting:
-
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- [Git](https://git-scm.com/)
-- Optional for running frontend commands directly: Node.js 20+
-- Optional for running backend commands directly: Java 21 and Maven
+-   macOS, Linux or Windows with Docker Desktop / Docker Engine
+-   Docker Compose plugin
+-   Git
 
 ### 1. Clone the repository
 
-```bash
+``` bash
 git clone https://github.com/Alisha0151/tomato-live.git
 cd tomato-live
 ```
 
-### 2. Configure environment variables
+### 2. Configure environment
 
-```bash
+``` bash
 cp .env.example .env
 ```
 
-Open `.env` and review the values. Never commit your real `.env` file or production credentials.
+Edit `.env` and replace development placeholders. Never commit `.env`.
 
 ### 3. Start the application
 
-Make sure Docker Desktop is running, then execute:
-
-```bash
+``` bash
+docker compose config --quiet
 docker compose up --build -d
 ```
 
-To enable assessment/demo evaluation hooks locally:
+For an assessment environment that specifically requires evaluation
+hooks:
 
-```bash
+``` bash
 ENABLE_EVAL_ENDPOINTS=true docker compose up --build -d
 ```
 
-### 4. Check service logs
+Do not enable evaluation-only behaviour on a public production
+deployment unless the evaluator explicitly requires it and you
+understand the security implications.
 
-```bash
+### 4. Inspect services
+
+``` bash
 docker compose ps
 docker compose logs --tail=100 backend
 docker compose logs --tail=100 frontend
@@ -416,166 +467,189 @@ docker compose logs --tail=100 frontend
 
 ### 5. Open the application
 
-| Service | Local URL |
-|---|---|
-| Frontend | http://localhost:3000 |
-| Backend API | http://localhost:8080 |
-| Swagger / OpenAPI UI | http://localhost:8080/docs |
+  Service            Local URL
+  ------------------ ----------------------------
+  Frontend           http://localhost:3000
+  Backend API docs   http://localhost:8080/docs
 
-### 6. Stop the application
+Use `docker compose down` to stop the services. Use
+`docker compose down -v` only when you intentionally want to delete the
+local database volume and its data.
 
-```bash
-docker compose down
-```
+## Configuration
 
-To remove local database volumes as well (this deletes local database data):
+`.env.example` documents the environment variables expected by the
+Compose setup. Common settings include:
 
-```bash
-docker compose down -v
-```
+  -----------------------------------------------------------------------
+  Variable                            Purpose
+  ----------------------------------- -----------------------------------
+  `JWT_SECRET`                        Secret used for signing
+                                      authentication tokens. Use a long,
+                                      random value.
 
----
+  `PAYMENT_WEBHOOK_SECRET`            Secret used to verify webhook
+                                      signatures.
 
-## ⚙️ Environment Configuration
+  `ADMIN_EMAIL`                       Local/admin account email
+                                      configuration.
 
-The exact variables and defaults are defined in [`.env.example`](.env.example). Common configuration items include:
+  `ADMIN_PASSWORD`                    Admin password. Replace the example
+                                      value before deployment.
 
-| Variable | Purpose |
-|---|---|
-| `JWT_SECRET` | JWT signing secret; use a strong random value |
-| `ADMIN_EMAIL` | Local or deployment administrator email |
-| `ADMIN_PASSWORD` | Administrator password |
-| `CORS_ORIGINS` | Allowed frontend origins |
-| `PAYMENT_WEBHOOK_SECRET` | HMAC webhook verification secret |
-| `ENABLE_EVAL_ENDPOINTS` | Enables assessment-only endpoints and mock evaluation behaviour |
-| `SEED_DEMO` | Controls demo-data seeding |
-| `LLM_API_KEY` | Optional key for the configured language-model provider |
-| `LLM_MODEL` | Model identifier used by the support integration |
-| `RIDER_FEE` | Rider fee configuration, if enabled |
+  `ENABLE_EVAL_ENDPOINTS`             Enables assessment-only endpoints
+                                      and mock/evaluation behaviour.
 
-**Production safety checklist**
+  `LLM_API_KEY`                       Optional key for the configured LLM
+                                      integration.
 
-- Generate a unique, strong JWT secret.
-- Set a unique administrator password.
-- Set `SEED_DEMO=false` unless demo data is intentionally required.
-- Configure `CORS_ORIGINS` to the deployed frontend domain.
-- Store webhook and LLM secrets in the hosting provider's secret manager.
-- Do not expose PostgreSQL or Redis publicly without appropriate network restrictions.
-- Keep assessment-only endpoints disabled unless the evaluator explicitly requires them.
+  `LLM_MODEL`                         Optional model identifier, if
+                                      supported by the configured
+                                      provider.
 
----
+  `CORS_ORIGINS`                      Allowed frontend origins for
+                                      cross-origin requests.
 
-## 🧪 Testing & Verification
+  `SEED_DEMO`                         Controls demo-data seeding where
+                                      supported by the Compose
+                                      configuration.
+  -----------------------------------------------------------------------
 
-The repository includes test and verification utilities. Run the relevant checks in an environment with the required dependencies and services available.
+The exact variables and defaults may evolve; `.env.example`,
+`docker-compose.yml` and application configuration are the source of
+truth.
 
-| Check | Command | Requirement |
-|---|---|---|
-| Backend tests | `cd backend && mvn test` | Java 21, Maven, Docker for Testcontainers tests |
-| Frontend production build | `cd frontend && npm install && npm run build` | Node.js 20+ |
-| End-to-end workflow script | `node scripts/e2e.js` | Running application stack |
-| Dispatch simulation | `node scripts/simulate-dispatch.js` | Running stack and evaluation endpoints |
-| SQL race/concurrency tests | `python3 tests/race_test.py` | PostgreSQL and `psycopg[binary]` |
-| Compose configuration check | `docker compose config --quiet` | Docker Compose |
+**Assessment-only configuration:** If the supplied assessment
+instructions require it, configure `ENABLE_EVAL_ENDPOINTS=true` and the
+exact webhook secret specified by the evaluator. Do not expose these
+settings or test credentials in a public production environment.
 
-Example commands:
+## Demo accounts
 
-```bash
+The repository's Compose configuration includes demo-seed settings and
+local demo credentials. Check the current seed configuration and
+`.env.example` before using them.
+
+  Role         Example email
+  ------------ ------------------------
+  Customer     `customer@demo.tomato`
+  Restaurant   `spice@demo.tomato`
+  Rider        `rider1@demo.tomato`
+  Admin        `admin@tomato.live`
+
+The default local demo password shown in the current development
+configuration is `demo1234` for seeded demo users. The admin password is
+controlled by `ADMIN_PASSWORD`; set a new value locally. **Never reuse
+these demo credentials in a public deployment.**
+
+## Testing and verification log
+
+The following is a record of checks reported as run on the developer's
+Mac during local development. It is not a claim that every optional test
+script or every browser-based workflow has passed in every environment.
+
+  -----------------------------------------------------------------------
+  Check                               Reported result / evidence
+  ----------------------------------- -----------------------------------
+  Docker Compose configuration        `docker compose config --quiet`
+  validation                          completed successfully.
+
+  Docker Compose build and startup    `docker compose up --build -d`
+                                      completed successfully during local
+                                      development.
+
+  Backend startup                     Spring Boot 3.4.5 on Java 21
+                                      started and connected to PostgreSQL
+                                      17 in the local Docker environment.
+
+  Database migrations                 Flyway migrations ran and
+                                      application tables were created.
+
+  Frontend production build           Vite / TypeScript production build
+                                      completed successfully during local
+                                      development.
+
+  Swagger / OpenAPI UI                `/docs` opened locally.
+
+  Restaurant API smoke test           Authenticated request to
+                                      `/api/restaurants` returned HTTP
+                                      200 in local testing.
+
+  Restaurant menu smoke test          Authenticated request to
+                                      `/api/restaurants/{id}/menu`
+                                      returned HTTP 200 in local testing.
+
+  Full browser-based multi-role       Do not infer a pass from the
+  journey                             individual checks above; verify
+                                      against the current build before
+                                      claiming complete end-to-end
+                                      coverage.
+
+  Automatic live GPS tracking         Not available in the current UI.
+  -----------------------------------------------------------------------
+
+Useful commands for repeating checks:
+
+``` bash
+# Compose configuration
 docker compose config --quiet
-cd frontend && npm install && npm run build
-cd ../backend && mvn test
+
+# Service state and logs
+docker compose ps
+docker compose logs --tail=150 backend
+
+# Frontend production build (run from frontend/)
+npm install
+npm run build
+
+# Backend tests (run from backend/)
+mvn test
 ```
 
-Run end-to-end and simulation scripts only after the application is started and configured.
+Additional project scripts are available in `tests/` and `scripts/`.
+Read each script's prerequisites before running it; some require a
+running stack, database setup, or evaluation endpoints.
 
----
+## Security notes
 
-## 🔐 Security Considerations
+-   Do not commit `.env`, access tokens, API keys, database passwords or
+    private credentials.
+-   Keep `.env.example` limited to placeholders and non-sensitive
+    configuration.
+-   Replace all local/demo passwords and secrets before deployment.
+-   Use HTTPS and restrict CORS to the deployed frontend origin.
+-   Keep database and Redis ports private; expose only the services
+    required by the deployment.
+-   Disable evaluation-only endpoints in ordinary production
+    environments.
+-   The local mock payment flow is not a substitute for a production
+    payment provider.
 
-- JWT-based authentication and role-aware endpoint access.
-- Order ownership checks for protected order operations.
-- Password hashing in the database layer.
-- Idempotency support for order creation and payment webhook event processing.
-- HMAC-SHA256 verification for signed payment webhook events.
-- Database transactions and constraints around payment and dispatch operations.
-- Rate limiting on selected sensitive API operations.
-- Evaluation endpoints are controlled by `ENABLE_EVAL_ENDPOINTS`.
+## AI usage disclosure
 
-This project is intended as a software engineering portfolio and demonstration application. Review the deployment configuration, threat model, secrets management and payment integration before using it with real customers or real money.
+AI tools were used as development assistance during implementation and
+documentation. They helped with coding suggestions, debugging,
+implementation iterations and documentation drafting. The project owner
+integrated and tested the application locally and is responsible for
+reviewing the submitted code and explaining the architecture, design
+decisions, implemented functionality and known limitations during
+evaluation.
 
----
+This disclosure should be edited if it does not accurately describe the
+tools or assistance used for the submitted version. Do not claim that AI
+was not used.
 
-## ⚠️ Current Scope & Limitations
+## Project documentation
 
-Transparency matters. The following distinctions should be kept clear when evaluating or extending the project:
+-   [`ARCHITECTURE.md`](ARCHITECTURE.md) --- backend modules, dispatch
+    strategy, concurrency safeguards, location components, tracking and
+    security design.
+-   [`REQUIREMENTS_TRACEABILITY.md`](REQUIREMENTS_TRACEABILITY.md) ---
+    requirement-by-requirement implementation and evidence status.
+-   [`.env.example`](.env.example) --- environment variable template.
+-   [`docker-compose.yml`](docker-compose.yml) --- local service
+    orchestration.
 
-- The admin interface includes a map-based rider overview.
-- A map display alone does **not** establish automatic GPS tracking from a rider's physical device.
-- Automatic background GPS collection, production-grade live rider marker movement, road-network routing and traffic-aware ETA should be treated as additional work unless separately implemented and verified in the current code.
-- The ETA approach documented in the architecture is a straight-line estimate and does not account for real road conditions or traffic.
-- The payment flow includes signed webhook handling and a mock/demo path; it is not a claim that a commercial payment gateway account is configured.
-- Restaurant and menu photos depend on configured image URLs; image assets are not bundled by default.
-- Free hosting plans can sleep, impose quotas or change their limits. They are suitable for demos, not a guarantee of production availability.
+## Repository
 
----
-
-## 🗂️ Project Structure
-
-```text
-tomato-live/
-├── backend/                    # Spring Boot application
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/            # API and business modules
-│   │   │   └── resources/       # Configuration and database migrations
-│   │   └── test/                # Backend tests
-│   └── pom.xml
-├── frontend/                   # React + TypeScript application
-│   ├── src/
-│   ├── public/
-│   └── package.json
-├── checks/                     # Verification helpers
-├── scripts/                    # E2E and dispatch scripts
-├── tests/                      # SQL/concurrency tests
-├── .env.example                # Environment variable template
-├── ARCHITECTURE.md             # Detailed technical architecture
-├── REQUIREMENTS_TRACEABILITY.md# Requirement mapping and evidence notes
-├── docker-compose.yml          # Local multi-container setup
-└── README.md
-```
-
----
-
-## 🛣️ Future Improvements
-
-Potential next steps for a production-oriented version:
-
-- Device-permission-based rider GPS collection with explicit consent.
-- Secure, authenticated real-time location delivery to the correct customer.
-- Road-network routing and traffic-aware ETA.
-- Production payment provider integration and reconciliation.
-- Automated browser-based tests for customer, restaurant, rider and admin journeys.
-- Observability with structured logs, metrics, tracing and alerting.
-- CI pipeline for repeatable builds and automated tests.
-- Production deployment profiles, health checks, backups and recovery procedures.
-
----
-
-## 👩‍💻 Author
-
-**Alisha Fatima**
-
-B.Tech — Computer Science & Engineering
-
-- GitHub: [@Alisha0151](https://github.com/Alisha0151)
-- Project: [Tomato Live](https://github.com/Alisha0151/tomato-live)
-
----
-
-<div align="center">
-
-**Made with ❤️ and a lot of code.**
-
-If you find this project interesting, consider giving the repository a ⭐.
-
-</div>
+<https://github.com/Alisha0151/tomato-live>
