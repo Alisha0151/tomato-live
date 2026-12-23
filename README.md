@@ -5,11 +5,7 @@ operations, rider workflows, order dispatch, payment-webhook handling,
 support tools, and an admin dashboard.
 
 > **Project status:** The application and its map-based interface are
-> built. The map is not the same as automatic live GPS tracking:
-> automatic rider GPS capture and continuously moving rider markers are
-> **not currently available in the UI**. The backend contains
-> rider-location and tracking-related components; see the feature-status
-> table below for the distinction.
+> built. 
 
 ```{=html}
 <p align="center">
