@@ -47,13 +47,18 @@ function Login({ done }: { done: (s: Session) => void }) {
   };
   return <Card className="mx-auto mt-16 max-w-sm space-y-3 p-5">
     <h2 className="text-2xl font-bold">Welcome</h2>
-    <Input placeholder="Email" value={f.email} onChange={e => set({ ...f, email: e.target.value })} />
-    <Input type="password" placeholder="Password (8+ characters)" value={f.password} onChange={e => set({ ...f, password: e.target.value })} />
-    <select className="box w-full" onChange={e => set({ ...f, role: e.target.value })}><option>CUSTOMER</option><option>RESTAURANT</option><option>RIDER</option></select>
-    <div className="flex gap-2"><Button type="button" disabled={busy} onClick={() => go(false)}>{busy ? 'Please wait…' : 'Log in'}</Button><Button type="button" disabled={busy} onClick={() => go(true)}>Register</Button></div>
-    <p className="text-red-600">{error}</p>
+    <form className="space-y-3" onSubmit={e => { e.preventDefault(); void go(false); }}>
+      <Input placeholder="Email" value={f.email} onChange={e => set({ ...f, email: e.target.value })} />
+      <Input type="password" placeholder="Password (8+ characters)" value={f.password} onChange={e => set({ ...f, password: e.target.value })} />
+      <select className="box w-full" value={f.role} onChange={e => set({ ...f, role: e.target.value })}><option>CUSTOMER</option><option>RESTAURANT</option><option>RIDER</option></select>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={busy}>{busy ? 'Please wait…' : 'Log in'}</Button>
+        <Button type="button" disabled={busy} onClick={() => void go(true)}>Register</Button>
+      </div>
+    </form>
+    <p className="min-h-5 text-sm text-red-600" role="alert">{error}</p>
     <p className="text-xs text-muted-foreground">Demo accounts (password demo1234):</p>
-    <div className="flex flex-wrap gap-2">{[['Customer', 'customer@demo.tomato'], ['Restaurant', 'spice@demo.tomato'], ['Rider', 'rider1@demo.tomato']].map(([n, e]) => <Button key={n} variant="outline" size="sm" onClick={() => set({ ...f, email: e, password: 'demo1234' })}>{n}</Button>)}</div>
+    <div className="flex flex-wrap gap-2">{[['Customer', 'customer@demo.tomato'], ['Restaurant', 'spice@demo.tomato'], ['Rider', 'rider1@demo.tomato']].map(([n, e]) => <Button key={n} type="button" variant="outline" size="sm" onClick={() => set({ ...f, email: e, password: 'demo1234' })}>{n}</Button>)}</div>
   </Card>;
 }
 
