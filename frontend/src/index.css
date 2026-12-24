@@ -60,7 +60,7 @@
 .role-option.selected { color:#b9362a; border-color:#d85c4f; background:#fff4f0; box-shadow:0 0 0 2px rgba(216,92,79,.08); }
 .auth-input-wrap { height:49px; display:flex; align-items:center; gap:10px; padding:0 13px; border:1px solid #e9e0d7; border-radius:12px; background:#fffdfa; color:#a3978c; transition:.2s; }
 .auth-input-wrap:focus-within { border-color:#d65b4e; box-shadow:0 0 0 3px rgba(214,91,78,.09); }
-.auth-input-wrap input { min-width:0; width:100%; height:100%; padding:0; border:0!important; outline:0!important; background:transparent!important; box-shadow:none!important; .auth-input-wrap input { min-width:0; width:100%; height:100%; padding:0; border:0!important; outline:0!important; background:transparent!important; box-shadow:none!important; color:#30251f; font-size:14px; }
+.auth-input-wrap input { min-width:0; width:100%; height:100%; padding:0; border:0!important; outline:0!important; background:transparent!important; box-shadow:none!important; color:#30251f; font-size:15px!important; }
 .auth-input-wrap input::placeholder { color:#b2a79e; }
 .password-toggle { display:flex; align-items:center; color:#9a8d82; }
 .auth-error { min-height:16px; color:#c4382e; font-size:11px; }
@@ -82,3 +82,22 @@
 @media(max-width:900px) { .auth-shell { grid-template-columns: minmax(0,.85fr) minmax(420px,1.15fr); }.auth-visual { padding:32px; }.auth-story h1 { font-size:58px; } }
 @media(max-width:700px) { .auth-shell { display:block; }.auth-visual { min-height:255px; padding:20px 24px; background-position:center 45%; }.auth-brand { font-size:20px; }.auth-story { padding:28px 0 12px; }.auth-story h1 { margin:10px 0; font-size:42px; }.auth-story>p { display:none; }.auth-proof,.auth-visual-footer { display:none; }.auth-panel { min-height:calc(100vh - 255px); padding:15px 22px 18px; }.auth-panel-top { justify-content:space-between; }.mobile-brand { display:inline-flex; align-items:center; gap:6px; }.secure-note { font-size:10px; }.auth-card { padding:20px 0; }.auth-heading h2 { font-size:31px; }.auth-bottom { font-size:8px; }.customer-hero { border-radius:20px; } }
 @media(max-width:390px) { .role-option { min-height:68px; }.demo-buttons { gap:5px; }.demo-buttons button { padding:7px 8px; font-size:9px; } }
+
+/* Clear, comfortably readable authentication typography */
+.auth-card .auth-heading h2 { font-size:clamp(36px,3.5vw,46px)!important; }
+.auth-card .auth-heading p { font-size:16px!important; line-height:1.6; }
+.auth-card .auth-kicker, .auth-card .field-label { font-size:12px!important; }
+.auth-card .field-hint { font-size:12px!important; }
+.auth-card .auth-tabs button { font-size:15px!important; padding:13px!important; }
+.auth-card .role-option b { font-size:13px!important; }
+.auth-card .role-option span { font-size:24px!important; }
+.auth-card .auth-input-wrap input { font-size:15px!important; }
+.auth-card .auth-submit { font-size:16px!important; min-height:54px; }
+.auth-card .demo-title { font-size:12px!important; }
+.auth-card .demo-section>p { font-size:13px!important; }
+.auth-card .demo-buttons button { font-size:13px!important; }
+.auth-card .demo-section>small { font-size:12px!important; }
+@media(max-width:700px) {
+ .auth-card .auth-heading h2 { font-size:34px!important; }
+ .auth-card .auth-heading p { font-size:15px!important; }
+}
