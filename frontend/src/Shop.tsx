@@ -12,8 +12,8 @@ const TINT: Record<string, string> = { 'North Indian': 'from-orange-500 to-red-6
   Healthy: 'from-emerald-500 to-green-700', Burgers: 'from-yellow-500 to-orange-600', Desserts: 'from-pink-500 to-fuchsia-600' };
 /** Curated, dish-specific photography with deterministic per-item fallbacks. */
 const FOOD_PHOTOS: Record<string, string> = {
-  'gulab jamun':'photo-1666190092159-4d9c5c3f4b5e',
-  'red velvet':'photo-1616541823729-00fe0aacd32c',
+  'gulab jamun':'photo-1488477181946-6428a0291777',
+  'red velvet':'photo-1578985545062-69928b1d9587',
   'chocolate brownie':'photo-1606313564200-e75d5e30476c',
   'vanilla bean ice cream':'photo-1501446529957-6226bd447c46',
   'ice cream':'photo-1501446529957-6226bd447c46',
@@ -31,7 +31,7 @@ const FOOD_PHOTOS: Record<string, string> = {
   'chicken curry':'photo-1603894584373-5ac82b2ae398',
   'paneer':'photo-1631452180519-c014fe946bc7',
   'dal makhani':'photo-1546833999-b9f581a1996d',
-  'naan':'photo-1613292443284-8d8d8d8d8d8d',
+  'naan':'photo-1546833999-b9f581a1996d',
   'dosa':'photo-1589301760014-d929f3979dc3',
   'idli':'photo-1589301760014-d929f3979dc3',
   'pizza':'photo-1513104890138-7c749659a591',
