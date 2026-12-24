@@ -1,7 +1,7 @@
 import { Button } from './components/ui/button';
 import { Card } from './components/ui/card';
 import { Input } from './components/ui/input';
-import { Bike } from 'lucide-react';
+import { Bike, ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import L from 'leaflet';
@@ -39,14 +39,17 @@ function Login({ done }: { done: (s: Session) => void }) {
   const [f, set] = useState({ email: '', password: '', role: 'CUSTOMER' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const go = async (register: boolean) => {
+  const [register, setRegister] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const go = async (isRegister: boolean) => {
     if (busy) return;
     setError('');
     if (!f.email.trim() || !f.password) { setError('Please enter your email and password.'); return; }
+    if (f.password.length < 8) { setError('Password must be at least 8 characters.'); return; }
     setBusy(true);
     try {
-      const r = await api(register ? '/auth/register' : '/auth/login', undefined,
-        register ? { ...f, email: f.email.trim().toLowerCase(), ...HOME } : { ...f, email: f.email.trim().toLowerCase() });
+      const r = await api(isRegister ? '/auth/register' : '/auth/login', undefined,
+        isRegister ? { ...f, email: f.email.trim().toLowerCase(), ...HOME } : { ...f, email: f.email.trim().toLowerCase() });
       if (!r?.token) throw new Error('Server did not return a login token. Please try again.');
       const payload = r.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
       const role = JSON.parse(atob(payload)).role;
@@ -54,23 +57,27 @@ function Login({ done }: { done: (s: Session) => void }) {
     } catch (e) { setError((e as Error)?.message || 'Unable to sign in. Please try again.'); }
     finally { setBusy(false); }
   };
-  return <Card className="mx-auto mt-16 max-w-sm space-y-3 p-5">
-    <h2 className="text-2xl font-bold">Welcome</h2>
-    <form className="space-y-3" onSubmit={e => { e.preventDefault(); void go(false); }}>
-      <Input placeholder="Email" value={f.email} onChange={e => set({ ...f, email: e.target.value })} />
-      <Input type="password" placeholder="Password (8+ characters)" value={f.password} onChange={e => set({ ...f, password: e.target.value })} />
-      <select className="box w-full" value={f.role} onChange={e => set({ ...f, role: e.target.value })}><option>CUSTOMER</option><option>RESTAURANT</option><option>RIDER</option></select>
-      <div className="flex gap-2">
-        <Button type="submit" disabled={busy}>{busy ? 'Please wait…' : 'Log in'}</Button>
-        <Button type="button" disabled={busy} onClick={() => void go(true)}>Register</Button>
-      </div>
-    </form>
-    <p className="min-h-5 text-sm text-red-600" role="alert">{error}</p>
-    <p className="text-xs text-muted-foreground">Demo accounts (password demo1234):</p>
-    <div className="flex flex-wrap gap-2">{[['Customer', 'customer@demo.tomato'], ['Restaurant', 'spice@demo.tomato'], ['Rider', 'rider1@demo.tomato']].map(([n, e]) => <Button key={n} type="button" variant="outline" size="sm" onClick={() => set({ ...f, email: e, password: 'demo1234' })}>{n}</Button>)}</div>
-  </Card>;
+  return <main className="auth-shell">
+    <section className="auth-visual"><div className="auth-brand"><span className="brand-mark">🍅</span><span>tomato<span className="brand-light">live</span></span></div>
+      <div className="auth-story"><span className="eyebrow">✦ FRESH. FAST. DELICIOUS.</span><h1>Good food.<br/><em>Good mood.</em><br/>Delivered.</h1><p>Discover the flavours you love, from the neighbourhood kitchens you’ll come back to.</p>
+      <div className="auth-proof"><span>🥗　🍕　🍜</span><div><b>Made for food lovers</b><small>Fresh picks, just a few clicks away</small></div></div></div>
+      <div className="auth-visual-footer">✦ A little joy in every delivery ✦</div>
+    </section>
+    <section className="auth-panel"><div className="auth-panel-top"><span className="mobile-brand">🍅 tomato<span>live</span></span><span className="secure-note"><ShieldCheck size={15}/> Secure access</span></div>
+      <div className="auth-card"><div className="auth-heading"><span className="auth-kicker">{register ? 'JOIN THE TABLE' : 'WELCOME BACK'}</span><h2>{register ? 'Create your account' : 'Your next favourite meal'}<span>.</span></h2><p>{register ? 'A delicious experience is just one step away.' : 'Sign in and let something delicious find you.'}</p></div>
+      <div className="auth-tabs"><button type="button" className={!register ? 'active' : ''} onClick={() => {setRegister(false);setError('');}}>Log in</button><button type="button" className={register ? 'active' : ''} onClick={() => {setRegister(true);setError('');}}>Create account</button></div>
+      <form className="auth-form" onSubmit={e => {e.preventDefault();void go(register);}}>
+        <label className="field-label">I AM JOINING AS</label><div className="role-grid">{[['CUSTOMER','🍽️','Customer'],['RESTAURANT','👨‍🍳','Restaurant'],['RIDER','🛵','Rider']].map(([id,emoji,label]) => <button type="button" key={id} className={f.role===id?'role-option selected':'role-option'} onClick={() => set({...f,role:id})}><span>{emoji}</span><b>{label}</b></button>)}</div>
+        <label className="field-label" htmlFor="auth-email">EMAIL ADDRESS</label><div className="auth-input-wrap"><Mail size={18}/><Input id="auth-email" type="email" autoComplete="email" placeholder="you@example.com" value={f.email} onChange={e => set({...f,email:e.target.value})} required/></div>
+        <div className="field-row"><label className="field-label" htmlFor="auth-password">PASSWORD</label><span className="field-hint">8 characters minimum</span></div>
+        <div className="auth-input-wrap"><LockKeyhole size={18}/><Input id="auth-password" type={showPassword?'text':'password'} autoComplete={register?'new-password':'current-password'} placeholder="Enter your password" value={f.password} onChange={e => set({...f,password:e.target.value})} required minLength={8}/><button type="button" className="password-toggle" onClick={() => setShowPassword(!showPassword)} aria-label="Toggle password visibility">{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>
+        <p className="auth-error" role="alert">{error}</p><Button className="auth-submit" type="submit" disabled={busy}>{busy?'Please wait…':register?'Create my account':'Sign in'} <ArrowRight size={18}/></Button>
+      </form>
+      <div className="demo-section"><div className="demo-title">QUICK DEMO ACCESS</div><p>Try the experience with a demo account</p><div className="demo-buttons">{[['Customer','customer@demo.tomato'],['Restaurant','spice@demo.tomato'],['Rider','rider1@demo.tomato']].map(([n,e])=><button key={n} type="button" onClick={()=>{set({...f,email:e,password:'demo1234',role:n.toUpperCase()});setRegister(false);setError('');}}>{n} <ArrowRight size={13}/></button>)}</div><small>Demo password: <b>demo1234</b></small></div>
+      </div><div className="auth-bottom"><span>© 2026 Tomato Live</span><span>Made with <b>♥</b> for food lovers</span></div>
+    </section>
+  </main>;
 }
-
 function LiveTrack({ id, token }: { id: string; token: string }) {
   const [t, setT] = useState<Track>();
   const el = useRef<HTMLDivElement>(null);
