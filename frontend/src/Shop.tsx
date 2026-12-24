@@ -12,18 +12,18 @@ const TINT: Record<string, string> = { 'North Indian': 'from-orange-500 to-red-6
   Healthy: 'from-emerald-500 to-green-700', Burgers: 'from-yellow-500 to-orange-600', Desserts: 'from-pink-500 to-fuchsia-600' };
 /** Uses a restaurant/menu-provided image first, then a curated food photo by dish/cuisine. */
 const FOOD_PHOTOS: Record<string, string> = {
-  pizza: 'photo- pizza',
+  pizza: 'photo-1513104890138-7c749659a591',
   burger: 'photo-1568901346375-23c9450c58cd',
   biryani: 'photo-1563379091339-03246963d96c',
   dosa: 'photo-1589301760014-d929f3979dc3',
-  pasta: 'photo- pasta',
+  pasta: 'photo-1473093295043-cdd812d0e601',
   noodles: 'photo-1569718212165-3a8278d5f624',
   salad: 'photo-1512621776951-a57141f2eefd',
-  dessert: 'photo- dessert',
+  dessert: 'photo-1578985545062-69928b1d9587',
   cake: 'photo-1578985545062-69928b1d9587',
-  sandwich: 'photo-152  sandwich',
-  chicken: 'photo- chicken',
-  paneer: 'photo- paneer',
+  sandwich: 'photo-1528735602780-2552fd46c7af',
+  chicken: 'photo-1604908176997-125f25cc6f3d',
+  paneer: 'photo-1546833999-b9f581a1996d',
 };
 const CUISINE_PHOTOS: Record<string, string> = {
   'North Indian': 'photo-1546833999-b9f581a1996d',
