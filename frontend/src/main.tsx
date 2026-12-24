@@ -187,8 +187,8 @@ function Dashboard({ s }: { s: Session }) {
 function App() {
   const [s, setS] = useState<Session>();
   return <>
-    <header className="flex items-center justify-between bg-white px-6 py-4 shadow-sm">
-      <h1 className="flex items-center gap-2 text-xl font-extrabold text-primary"><Bike className="h-6 w-6" /> Tomato Live</h1>
+    <header className="app-header">
+      <h1 className="app-brand"><span className="brand-mark">🍅</span> tomato<span>live</span></h1>
       {s && <Button variant="ghost" onClick={() => setS(undefined)}>{s.role} · Log out</Button>}
     </header>
     {s ? (s.role === 'ADMIN' ? <Admin api={api} token={s.token} /> : <Dashboard s={s} />) : <Login done={setS} />}
