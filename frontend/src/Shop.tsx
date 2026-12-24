@@ -10,39 +10,49 @@ type Props = { api: Api; token: string; id: string; done: () => void };
 const ICON: Record<string, LucideIcon> = { 'North Indian': Flame, Italian: Pizza, Chinese: Soup, Healthy: Salad, Burgers: Sandwich, Desserts: Cake };
 const TINT: Record<string, string> = { 'North Indian': 'from-orange-500 to-red-600', Italian: 'from-red-500 to-rose-700', Chinese: 'from-amber-500 to-orange-700',
   Healthy: 'from-emerald-500 to-green-700', Burgers: 'from-yellow-500 to-orange-600', Desserts: 'from-pink-500 to-fuchsia-600' };
-/** Uses a restaurant/menu-provided image first, then a curated food photo by dish/cuisine. */
+/** Each dish and restaurant gets its own stable photo; names are used to avoid repeating cuisine-wide images. */
 const FOOD_PHOTOS: Record<string, string> = {
-  pizza: 'photo-1513104890138-7c749659a591',
-  burger: 'photo-1568901346375-23c9450c58cd',
-  biryani: 'photo-1563379091339-03246963d96c',
-  dosa: 'photo-1589301760014-d929f3979dc3',
-  pasta: 'photo-1473093295043-cdd812d0e601',
-  noodles: 'photo-1569718212165-3a8278d5f624',
-  salad: 'photo-1512621776951-a57141f2eefd',
-  dessert: 'photo-1578985545062-69928b1d9587',
-  cake: 'photo-1578985545062-69928b1d9587',
-  sandwich: 'photo-1528735602780-2552fd46c7af',
-  chicken: 'photo-1604908176997-125f25cc6f3d',
-  paneer: 'photo-1546833999-b9f581a1996d',
+  pizza:'photo-1513104890138-7c749659a591', margherita:'photo-1579751626657-72bc17010498', burger:'photo-1568901346375-23c9450c58cd',
+  cheeseburger:'photo-1550547660-d9450f859349', biryani:'photo-1563379091339-03246963d96c', chicken:'photo-1604908176997-125f25cc6f3d',
+  dosa:'photo-1589301760014-d929f3979dc3', masala:'photo-1630384060421-cb20d0e0649d', pasta:'photo-1473093295043-cdd812d0e601',
+  noodles:'photo-1569718212165-3a8278d5f624', ramen:'photo-1569718212165-3a8278d5f624', salad:'photo-1512621776951-a57141f2eefd',
+  cake:'photo-1578985545062-69928b1d9587', brownie:'photo-1606313564200-e75d5e30476c', dessert:'photo-1551024506-0낸',
+  sandwich:'photo-1528735602780-2552fd46c7af', paneer:'photo-1546833999-b9f581a1996d', tikka:'photo-1567188040759-fb8a883dc6d8',
+  fries:'photo-1573080496219-bb080dd4f877', sushi:'photo-1579871494447-9811cf80d66c', taco:'photo-155150 가',
+  pancakes:'photo-1528207776546-365bb710ee93', waffle:'photo-1562376552-0d160a2f238d', samosa:'photo-1601050690597-df0568f70950',
+  'ice cream':'photo-1501446529957-6226bd447c46', kebab:'photo-1529042410759-befb1204b468', soup:'photo-1547592180-85f173990554',
+  fish:'photo-1519708227418-c8fd9a32b7a2', dumpling:'photo-1563245372-f21724e3856d', momos:'photo-1563245372-f21724e3856d',
 };
-const CUISINE_PHOTOS: Record<string, string> = {
-  'North Indian': 'photo-1546833999-b9f581a1996d',
-  Italian: 'photo-1473093295043-cdd812d0e601',
-  Chinese: 'photo-1563245372-f21724e3856d',
-  Healthy: 'photo-1512621776951-a57141f2eefd',
-  Burgers: 'photo-1568901346375-23c9450c58cd',
-  Desserts: 'photo-1578985545062-69928b1d9587',
-};
-function photoFor(cuisine: string, name?: string) {
-  const n = (name || '').toLowerCase();
-  const key = Object.keys(FOOD_PHOTOS).find(k => n.includes(k));
-  const candidate = key ? FOOD_PHOTOS[key] : CUISINE_PHOTOS[cuisine];
-  return candidate && candidate.startsWith('photo-') && !candidate.includes(' ') ? `https://images.unsplash.com/${candidate}?auto=format&fit=crop&w=900&q=85` : null;
+const FALLBACK_FOOD = [
+  'photo-1546069901-ba9599a7e63c','photo-1540189549336-e6e99c3679fe','photo-1490645935967-10de6ba17061',
+  'photo-1504674900247-0877df9cc836','photo-1512621776951-a57141f2eefd','photo-1547592180-85f173990554',
+  'photo-1546549032-9571cd6b27df','photo-1498837167922-ddd27525d352','photo-1504754524776-8f4f37790ca0',
+  'photo-1515003197210-e0cd7184f8b5','photo-1547592180-85f173990554','photo-1512621776951-a57141f2eefd',
+  'photo-1543353071-873f17a7a088','photo-1476224203421-9ac39bcb3327','photo-1498837167922-ddd27525d352',
+];
+const FALLBACK_RESTAURANTS = [
+  'photo-1517248135467-4c7edcad34c4','photo-1414235077428-338989a2e8c0','photo-1555396273-367ea4eb4db5',
+  'photo-1514933651103-005eec06c04b','photo-1559339352-11d035aa65de','photo-1515003197210-e0cd7184f8b5',
+  'photo-1552566626-52f8b828add9','photo-1517248135467-4c7edcad34c4','photo-1559329007-40df8a9345d8',
+];
+function stableIndex(value: string, length: number) {
+  let hash = 0;
+  for (let i = 0; i < value.length; i++) hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+  return hash % length;
 }
-function Art({ cuisine, src, name, className }: { cuisine: string; src?: string | null; name?: string; className: string }) {
+function photoUrl(id: string) {
+  return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=85`;
+}
+function photoFor(cuisine: string, name?: string, kind?: 'restaurant') {
+  const n = (name || cuisine || 'food').toLowerCase().trim();
+  if (kind === 'restaurant') return photoUrl(FALLBACK_RESTAURANTS[stableIndex(n, FALLBACK_RESTAURANTS.length)]);
+  const key = Object.keys(FOOD_PHOTOS).sort((a, b) => b.length - a.length).find(k => n.includes(k));
+  return photoUrl(key ? FOOD_PHOTOS[key] : FALLBACK_FOOD[stableIndex(n, FALLBACK_FOOD.length)]);
+}
+function Art({ cuisine, src, name, kind, className }: { cuisine: string; src?: string | null; name?: string; kind?: 'restaurant'; className: string }) {
   const [failed, setFailed] = useState(false);
   const Icon = ICON[cuisine] ?? UtensilsCrossed;
-  const image = src || photoFor(cuisine, name);
+  const image = photoFor(cuisine, name, kind) || src;
   if (image && !failed) return <img src={image} alt={name || cuisine} loading="lazy" onError={() => setFailed(true)} className={`object-cover ${className}`} />;
   return <div className={`flex items-center justify-center bg-gradient-to-br ${TINT[cuisine] ?? 'from-stone-500 to-stone-700'} ${className}`}><Icon className="h-1/2 w-1/2 text-white/80" strokeWidth={1.5} /></div>;
 }
@@ -98,14 +108,14 @@ export function Cart({ api, token, done }: Props) {
       <div className="flex flex-wrap gap-2">{['', ...cuisines].map(c => <Button key={c} size="sm" variant={c === cuisine ? 'default' : 'outline'} onClick={() => setCuisine(c)}>{c || 'All'}</Button>)}</div>
       {places.length === 0 && <p className="card text-center text-muted-foreground">No restaurants match.</p>}
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{places.map(p => <button key={p.id} className="group overflow-hidden rounded-2xl border bg-card text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg" onClick={() => setOpen(p)}>
-        <div className="relative overflow-hidden"><Art cuisine={p.cuisine} src={p.image_url} name={p.name} className="h-40 w-full transition duration-300 group-hover:scale-105" />
+        <div className="relative overflow-hidden"><Art cuisine={p.cuisine} src={p.image_url} name={p.name} kind="restaurant" className="h-40 w-full transition duration-300 group-hover:scale-105" />
           <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white px-2 py-1 text-xs font-semibold text-stone-900 shadow"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{p.rating}</span></div>
         <div className="space-y-1 p-4"><b className="text-lg">{p.name}</b><p className="flex items-center gap-3 text-sm text-muted-foreground"><span>{p.cuisine}</span><span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{p.eta_min} min</span></p>
           <p className="line-clamp-2 text-sm text-muted-foreground">{p.description}</p></div></button>)}</div>
     </> : <div className="grid gap-4 lg:grid-cols-3">
       <div className="space-y-3 lg:col-span-2">
         <Button variant="ghost" size="sm" onClick={() => setOpen(undefined)}>← All restaurants</Button>
-        <div className="card flex items-center gap-4"><Art cuisine={open.cuisine} src={open.image_url} name={open.name} className="h-20 w-20 rounded-xl" /><div><h3 className="text-xl font-bold">{open.name}</h3><p className="text-sm text-muted-foreground">{open.cuisine} · ⭐ {open.rating} · {open.eta_min} min</p></div></div>
+        <div className="card flex items-center gap-4"><Art cuisine={open.cuisine} src={open.image_url} name={open.name} kind="restaurant" className="h-20 w-20 rounded-xl" /><div><h3 className="text-xl font-bold">{open.name}</h3><p className="text-sm text-muted-foreground">{open.cuisine} · ⭐ {open.rating} · {open.eta_min} min</p></div></div>
         {categories.map(cat => <div key={cat} className="space-y-2"><h4 className="font-semibold">{cat}</h4>
           {menu.filter(m => m.category === cat).map(m => <div key={m.id} className="card flex items-center gap-3 p-3">
             <Art cuisine={open.cuisine} src={m.image_url} name={m.name} className="h-20 w-20 shrink-0 rounded-lg text-3xl" /><div className="mr-auto"><b>{m.name}</b><p className="text-sm text-muted-foreground">{m.description}</p><p className="font-medium">₹{m.price}</p></div>
