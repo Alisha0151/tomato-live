@@ -58,7 +58,7 @@ export function Cart({ api, token, done }: Props) {
   };
   const categories = [...new Set(menu.map(m => m.category))];
   return <div className="space-y-4">
-    <div className="rounded-3xl bg-gradient-to-br from-red-600 via-red-500 to-orange-400 p-8 text-white shadow-lg sm:p-12"><div className="max-w-xl space-y-4">
+    <div className="customer-hero"><div className="max-w-xl space-y-4">
       <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-xs font-medium"><Clock className="h-3 w-3" /> Delivery in about 30 minutes</span>
       <h2 className="text-4xl font-extrabold leading-tight sm:text-5xl">Your favourite food, delivered fresh.</h2>
       <p className="text-white/90">Order from local restaurants, apply a coupon at checkout and follow your rider live on the map.</p>
