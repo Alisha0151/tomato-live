@@ -10,30 +10,67 @@ type Props = { api: Api; token: string; id: string; done: () => void };
 const ICON: Record<string, LucideIcon> = { 'North Indian': Flame, Italian: Pizza, Chinese: Soup, Healthy: Salad, Burgers: Sandwich, Desserts: Cake };
 const TINT: Record<string, string> = { 'North Indian': 'from-orange-500 to-red-600', Italian: 'from-red-500 to-rose-700', Chinese: 'from-amber-500 to-orange-700',
   Healthy: 'from-emerald-500 to-green-700', Burgers: 'from-yellow-500 to-orange-600', Desserts: 'from-pink-500 to-fuchsia-600' };
-/** Each dish and restaurant gets its own stable photo; names are used to avoid repeating cuisine-wide images. */
+/** Curated, dish-specific photography with deterministic per-item fallbacks. */
 const FOOD_PHOTOS: Record<string, string> = {
-  pizza:'photo-1513104890138-7c749659a591', margherita:'photo-1579751626657-72bc17010498', burger:'photo-1568901346375-23c9450c58cd',
-  cheeseburger:'photo-1550547660-d9450f859349', biryani:'photo-1563379091339-03246963d96c', chicken:'photo-1604908176997-125f25cc6f3d',
-  dosa:'photo-1589301760014-d929f3979dc3', masala:'photo-1630384060421-cb20d0e0649d', pasta:'photo-1473093295043-cdd812d0e601',
-  noodles:'photo-1569718212165-3a8278d5f624', ramen:'photo-1569718212165-3a8278d5f624', salad:'photo-1512621776951-a57141f2eefd',
-  cake:'photo-1578985545062-69928b1d9587', brownie:'photo-1606313564200-e75d5e30476c', dessert:'photo-1488477181946-6428a0291777',
-  sandwich:'photo-1528735602780-2552fd46c7af', paneer:'photo-1546833999-b9f581a1996d', tikka:'photo-1567188040759-fb8a883dc6d8',
-  fries:'photo-1573080496219-bb080dd4f877', sushi:'photo-1579871494447-9811cf80d66c', taco:'photo-1551504734-5ee1c4a1479b',
-  pancakes:'photo-1528207776546-365bb710ee93', waffle:'photo-1562376552-0d160a2f238d', samosa:'photo-1601050690597-df0568f70950',
-  'ice cream':'photo-1501446529957-6226bd447c46', kebab:'photo-1529042410759-befb1204b468', soup:'photo-1547592180-85f173990554',
-  fish:'photo-1519708227418-c8fd9a32b7a2', dumpling:'photo-1563245372-f21724e3856d', momos:'photo-1563245372-f21724e3856d',
+  'gulab jamun':'photo-1666190092159-4d9c5c3f4b5e',
+  'red velvet':'photo-1616541823729-00fe0aacd32c',
+  'chocolate brownie':'photo-1606313564200-e75d5e30476c',
+  'vanilla bean ice cream':'photo-1501446529957-6226bd447c46',
+  'ice cream':'photo-1501446529957-6226bd447c46',
+  'chocolate cake':'photo-1578985545062-69928b1d9587',
+  'cheesecake':'photo-1524351199678-941a58a3df50',
+  'pancake':'photo-1528207776546-365bb710ee93',
+  'waffle':'photo-1562376552-0d160a2f238d',
+  'donut':'photo-1551024506-0cc7a7a5f2f0',
+  'cookie':'photo-1499636136210-6f4ee915583e',
+  'pastry':'photo-1509365465985-25d11c17e812',
+  'samosa':'photo-1601050690597-df0568f70950',
+  'gulab':'photo-1666190092159-4d9c5c3f4b5e',
+  'biryani':'photo-1563379091339-03246963d96c',
+  'butter chicken':'photo-1603894584373-5ac82b2ae398',
+  'chicken curry':'photo-1603894584373-5ac82b2ae398',
+  'paneer':'photo-1631452180519-c014fe946bc7',
+  'dal makhani':'photo-1546833999-b9f581a1996d',
+  'naan':'photo-1613292443284-8d8d8d8d8d8d',
+  'dosa':'photo-1589301760014-d929f3979dc3',
+  'idli':'photo-1589301760014-d929f3979dc3',
+  'pizza':'photo-1513104890138-7c749659a591',
+  'margherita':'photo-1579751626657-72bc17010498',
+  'pasta':'photo-1473093295043-cdd812d0e601',
+  'lasagna':'photo-1574894709920-11b28e7367e3',
+  'burger':'photo-1568901346375-23c9450c58cd',
+  'cheeseburger':'photo-1550547660-d9450f859349',
+  'fries':'photo-1573080496219-bb080dd4f877',
+  'sandwich':'photo-1528735602780-2552fd46c7af',
+  'hot dog':'photo-1612392062798-2dbaa9f8d7a8',
+  'noodles':'photo-1569718212165-3a8278d5f624',
+  'ramen':'photo-1569718212165-3a8278d5f624',
+  'momos':'photo-1563245372-f21724e3856d',
+  'dumpling':'photo-1563245372-f21724e3856d',
+  'sushi':'photo-1579871494447-9811cf80d66c',
+  'taco':'photo-1551504734-5ee1c4a1479b',
+  'salad':'photo-1512621776951-a57141f2eefd',
+  'soup':'photo-1547592180-85f173990554',
+  'fish':'photo-1519708227418-c8fd9a32b7a2',
+  'kebab':'photo-1529042410759-befb1204b468',
+  'tikka':'photo-1567188040759-fb8a883dc6d8',
+  'chicken':'photo-1604908176997-125f25cc6f3d',
 };
-const FALLBACK_FOOD = [
-  'photo-1546069901-ba9599a7e63c','photo-1540189549336-e6e99c3679fe','photo-1490645935967-10de6ba17061',
-  'photo-1504674900247-0877df9cc836','photo-1512621776951-a57141f2eefd','photo-1547592180-85f173990554',
-  'photo-1546549032-9571cd6b27df','photo-1498837167922-ddd27525d352','photo-1504754524776-8f4f37790ca0',
-  'photo-1515003197210-e0cd7184f8b5','photo-1547592180-85f173990554','photo-1512621776951-a57141f2eefd',
-  'photo-1543353071-873f17a7a088','photo-1476224203421-9ac39bcb3327','photo-1498837167922-ddd27525d352',
-];
-const FALLBACK_RESTAURANTS = [
+const FOOD_FALLBACKS: Record<string, string[]> = {
+  Desserts: ['photo-1499636136210-6f4ee915583e','photo-1509365465985-25d11c17e812','photo-1488477181946-6428a0291777','photo-1551024506-0cc7a7a5f2f0','photo-1524351199678-941a58a3df50','photo-1578985545062-69928b1d9587'],
+  Cakes: ['photo-1578985545062-69928b1d9587','photo-1524351199678-941a58a3df50','photo-1606313564200-e75d5e30476c'],
+  'Ice cream': ['photo-1501446529957-6226bd447c46','photo-1497034825429-c343d7c6a68f','photo-1560008581-09826d1de69e'],
+  Indian: ['photo-1563379091339-03246963d96c','photo-1603894584373-5ac82b2ae398','photo-1631452180519-c014fe946bc7','photo-1589301760014-d929f3979dc3','photo-1601050690597-df0568f70950'],
+  Burgers: ['photo-1568901346375-23c9450c58cd','photo-1550547660-d9450f859349','photo-1571091718767-18b5b1457add'],
+  Italian: ['photo-1513104890138-7c749659a591','photo-1473093295043-cdd812d0e601','photo-1574894709920-11b28e7367e3'],
+  Chinese: ['photo-1569718212165-3a8278d5f624','photo-1563245372-f21724e3856d','photo-1547592180-85f173990554'],
+  Healthy: ['photo-1512621776951-a57141b2eefd','photo-1540189549336-e6e99c3679fe','photo-1490645935967-10de6ba17061'],
+  Mains: ['photo-1504674900247-0877df9cc836','photo-1546549032-9571cd6b27df','photo-1498837167922-ddd27525d352'],
+};
+const RESTAURANT_PHOTOS = [
   'photo-1517248135467-4c7edcad34c4','photo-1414235077428-338989a2e8c0','photo-1555396273-367ea4eb4db5',
-  'photo-1514933651103-005eec06c04b','photo-1559339352-11d035aa65de','photo-1515003197210-e0cd7184f8b5',
-  'photo-1552566626-52f8b828add9','photo-1517248135467-4c7edcad34c4','photo-1559329007-40df8a9345d8',
+  'photo-1514933651103-005eec06c04b','photo-1559339352-11d035aa65de','photo-1552566626-52f8b828add9',
+  'photo-1559329007-40df8a9345d8','photo-1515003197210-e0cd7184f8b5','photo-1550966871-3ed3cdb5ed0c',
 ];
 function stableIndex(value: string, length: number) {
   let hash = 0;
@@ -44,14 +81,17 @@ function photoUrl(id: string) {
   return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=85`;
 }
 function photoFor(cuisine: string, name?: string, kind?: 'restaurant') {
-  const n = (name || cuisine || 'food').toLowerCase().trim();
-  if (kind === 'restaurant') return photoUrl(FALLBACK_RESTAURANTS[stableIndex(n, FALLBACK_RESTAURANTS.length)]);
-  const key = Object.keys(FOOD_PHOTOS).sort((a, b) => b.length - a.length).find(k => n.includes(k));
-  return photoUrl(key ? FOOD_PHOTOS[key] : FALLBACK_FOOD[stableIndex(n, FALLBACK_FOOD.length)]);
+  const n = (name || cuisine || 'food').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\\s+/g, ' ').trim();
+  if (kind === 'restaurant') return photoUrl(RESTAURANT_PHOTOS[stableIndex(n, RESTAURANT_PHOTOS.length)]);
+  const match = Object.keys(FOOD_PHOTOS).sort((a, b) => b.length - a.length).find(k => n.includes(k));
+  if (match) return photoUrl(FOOD_PHOTOS[match]);
+  const category = FOOD_FALLBACKS[cuisine] || FOOD_FALLBACKS.Mains;
+  return photoUrl(category[stableIndex(n, category.length)]);
 }
 function Art({ cuisine, src, name, kind, className }: { cuisine: string; src?: string | null; name?: string; kind?: 'restaurant'; className: string }) {
   const [failed, setFailed] = useState(false);
   const Icon = ICON[cuisine] ?? UtensilsCrossed;
+  // Use the dish/restaurant-specific photo before any generic database image.
   const image = photoFor(cuisine, name, kind) || src;
   if (image && !failed) return <img src={image} alt={name || cuisine} loading="lazy" onError={() => setFailed(true)} className={`object-cover ${className}`} />;
   return <div className={`flex items-center justify-center bg-gradient-to-br ${TINT[cuisine] ?? 'from-stone-500 to-stone-700'} ${className}`}><Icon className="h-1/2 w-1/2 text-white/80" strokeWidth={1.5} /></div>;
