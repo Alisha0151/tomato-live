@@ -56,6 +56,13 @@ const FOOD_PHOTOS: Record<string, string> = {
   'tikka':'photo-1567188040759-fb8a883dc6d8',
   'chicken':'photo-1604908176997-125f25cc6f3d',
 };
+const SPECIFIC_PHOTO_URLS: Record<string, string> = {
+  'gulab jamun': 'https://images.pexels.com/photos/11887844/pexels-photo-11887844.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'vanilla bean ice cream': 'https://images.pexels.com/photos/2586924/pexels-photo-2586924.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'ice cream': 'https://images.pexels.com/photos/2586924/pexels-photo-2586924.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'red velvet': 'https://wildflourtogo.com/cdn/shop/products/ScreenShot2021-02-26at12.29.41AM.png?v=1643776227',
+  'chocolate brownie': 'https://littlevitz.com/cdn/shop/articles/ChatGPT_Image_Oct_23_2025_02_07_37_PM_1_1_c31c9a79-e7c0-4a8e-8e62-324b0f3e0d25.png?v=1772664371',
+};
 const FOOD_FALLBACKS: Record<string, string[]> = {
   Desserts: ['photo-1499636136210-6f4ee915583e','photo-1509365465985-25d11c17e812','photo-1488477181946-6428a0291777','photo-1551024506-0cc7a7a5f2f0','photo-1524351199678-941a58a3df50','photo-1578985545062-69928b1d9587'],
   Cakes: ['photo-1578985545062-69928b1d9587','photo-1524351199678-941a58a3df50','photo-1606313564200-e75d5e30476c'],
@@ -83,6 +90,8 @@ function photoUrl(id: string) {
 function photoFor(cuisine: string, name?: string, kind?: 'restaurant') {
   const n = (name || cuisine || 'food').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\\s+/g, ' ').trim();
   if (kind === 'restaurant') return photoUrl(RESTAURANT_PHOTOS[stableIndex(n, RESTAURANT_PHOTOS.length)]);
+  const exactPhoto = Object.keys(SPECIFIC_PHOTO_URLS).sort((a, b) => b.length - a.length).find(k => n.includes(k));
+  if (exactPhoto) return SPECIFIC_PHOTO_URLS[exactPhoto];
   const match = Object.keys(FOOD_PHOTOS).sort((a, b) => b.length - a.length).find(k => n.includes(k));
   if (match) return photoUrl(FOOD_PHOTOS[match]);
   const category = FOOD_FALLBACKS[cuisine] || FOOD_FALLBACKS.Mains;
